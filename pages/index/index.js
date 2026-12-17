@@ -143,6 +143,7 @@ Page({
       }
     } catch (error) {
       console.error('请求失败:', error);
+      showToast(error && error.message ? error.message : '请求失败，请检查后端服务是否启动', 'none', 2500);
     } finally {
       setTimeout(() => {
         this.setData({

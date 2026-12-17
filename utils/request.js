@@ -18,17 +18,14 @@ function request(url, options = {}, retryCount = 0) {
       success(res) {
         clearTimeout(timeoutId);
         
-        // 统一处理HTTP状态码
-        if (res.statusCode >= 200 && res.statusCode < 300) {
-          // 处理业务状态码
-          if (res.data && res.data.retcode === 200) {
-            resolve(res.data);
-          } else {
-            const errorMsg = res.data && res.data.msg || '请求失败';
-            reject(new Error(errorMsg));
-          }
+        // 后端业务失败时也会返回 JSON（HTTP 400/429/500 等），统一交给页面展示 retdesc
+        if (res.data && typeof res.data.retcode === 'number') {
+          resolve(res.data);
+        } else if (res.statusCode >= 200 && res.statusCode < 300) {
+          resolve(res.data);
         } else {
-          reject(new Error(`HTTP错误: ${res.statusCode}`));
+          const errorMsg = (res.data && (res.data.retdesc || res.data.msg)) || `HTTP错误: ${res.statusCode}`;
+          reject(new Error(errorMsg));
         }
       },
       fail(err) {

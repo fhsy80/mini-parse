@@ -24,7 +24,9 @@
 
 支持抖音、快手、小红书等主流平台，通过简洁的交互界面，助你一键获取无水印高清视频。
 
-**后端源码**：[https://github.com/ucmao/media-parser](https://github.com/ucmao/media-parser)（通用小程序解析后端，可供参考）
+**本仓库**：[https://github.com/fhsy80/mini-parse](https://github.com/fhsy80/mini-parse)（基于 [ucmao/mini-parse](https://github.com/ucmao/mini-parse) 的 MIT 开源版本）
+
+**后端源码**：[https://github.com/fhsy80/media-parser](https://github.com/fhsy80/media-parser)（上游：[ucmao/media-parser](https://github.com/ucmao/media-parser)）
 
 </div>
 
@@ -65,16 +67,16 @@
 ### 1. 获取源码
 
 ```bash
-git clone https://github.com/ucmao/mini-parse.git
+git clone https://github.com/fhsy80/mini-parse.git
 cd mini-parse
 ```
 
 ### 2. 部署后端
 
-本项目只依赖 [media-parser](https://github.com/ucmao/media-parser) 的 `POST /api/parse` 接口。可在后端仓库中使用 Docker 启动：
+本项目只依赖 [media-parser](https://github.com/fhsy80/media-parser) 的 `POST /api/parse` 接口。可在后端仓库中使用 Docker 启动：
 
 ```bash
-git clone https://github.com/ucmao/media-parser.git
+git clone https://github.com/fhsy80/media-parser.git
 cd media-parser
 docker-compose up -d --build
 ```
@@ -99,6 +101,21 @@ docker-compose up -d --build
 ### 5. 预览调试
 
 点击工具上方的 **「编译」** 按钮，即可在模拟器中体验去水印流程。
+
+### 6. 本地联调说明（本仓库默认配置）
+
+* **后端地址**：`utils/config.js` 的 `baseURL` 默认指向本地 `http://127.0.0.1:8051`，与 `media-parser` 的默认端口一致；上线前请改为自己的公网 HTTPS 域名。
+* **AppID**：`project.config.json` 中的 `appid` 是上游作者的 AppID，直接导入会提示无权限。请换成你自己的小程序 AppID；不想改动仓库文件时，可新建 `project.private.config.json`（已被 `.gitignore` 忽略，不会提交）覆盖：
+
+  ```json
+  {
+    "appid": "你的小程序AppID",
+    "setting": { "urlCheck": false }
+  }
+  ```
+
+* **域名校验**：`project.config.json` 中 `urlCheck` 已设为 `false`，便于开发者工具访问本地 HTTP 后端；正式发布前请改回 `true`，并在小程序后台配置 `request`、`downloadFile` 合法域名。
+* **后端纯 API 模式**：本地只需解析接口时，可在 `media-parser` 的 `.env` 中设置 `API_ONLY=true`（`/api/parse` 免鉴权），再执行 `docker compose up -d --build`。
 
 ---
 
